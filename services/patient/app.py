@@ -1,4 +1,3 @@
-"""Patient Service (port 5004). Run:  python app.py"""
 from flask import Flask
 
 from config import *
