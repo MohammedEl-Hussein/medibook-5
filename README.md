@@ -3,7 +3,7 @@
 IS434 Service-Oriented Architecture team project (**Team 5 — `MediBook-5`**).
 
 ---
-
+## Repo Link: https://github.com/MohammedEl-Hussein/medibook-5
 ## Team Parameters (`T = 5`)
 | Parameter | Formula | Value |
 |---|---|---|
@@ -13,7 +13,6 @@ IS434 Service-Oriented Architecture team project (**Team 5 — `MediBook-5`**).
 | Loyalty Discount | Fixed | `10%` |
 
 ## Team Members & Ownership
-> Teammates: replace `[Student ID]` with your university ID before submission.
 
 | Member | Name / GitHub | Student ID | Owns | Port | Owned MySQL Table(s) |
 |---|---|---|---|---|---|
