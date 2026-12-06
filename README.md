@@ -17,12 +17,12 @@ IS434 Service-Oriented Architecture team project (**Team 5 — `MediBook-5`**).
 
 | Member | Name / GitHub | Student ID | Owns | Port | Owned MySQL Table(s) |
 |---|---|---|---|---|---|
-| Member 1 | Zeyad Ahmed | `[Student ID]` | Appointment Service | `5001` | `appointments` |
-| Member 2 | MohammedEl-Hussein | `[Student ID]` | Doctor & Schedule Service | `5002` | `doctors`, `slots` |
-| Member 3 | Farida_87 | `[Student ID]` | Billing Service | `5003` | `insurance_plans`, `invoices` |
-| Member 4 | mohamed-w4el | `[Student ID]` | Patient Service | `5004` | `patients` |
-| Member 5 | malakkhaled005 | `[Student ID]` | Notification Service | `5005` | `notification_log` |
-| Member 6 | sherifahmedeisa | `[Student ID]` | JSP / Jakarta Servlet Web App | `8080` | *(none — calls REST APIs)* |
+| Member 1 | Zeyad Ahmed | `20230148` | Appointment Service | `5001` | `appointments` |
+| Member 2 | MohammedEl-Hussein | `20230323` | Doctor & Schedule Service | `5002` | `doctors`, `slots` |
+| Member 3 | Farida_87 | `20231121` | Billing Service | `5003` | `insurance_plans`, `invoices` |
+| Member 4 | mohamed-w4el | `20230360` | Patient Service | `5004` | `patients` |
+| Member 5 | malakkhaled005 | `20231171` | Notification Service | `5005` | `notification_log` |
+| Member 6 | sherifahmedeisa | `20230190` | JSP / Jakarta Servlet Web App | `8080` | *(none — calls REST APIs)* |
 
 ## Database Approach (Lab 08 Approach)
 Our team uses the **Optional Lab 08 approach** (`Flask-SQLAlchemy`, `Flask-Migrate`, `Flask-RESTful`, and `seed.py` scripts):
