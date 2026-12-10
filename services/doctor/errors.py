@@ -1,6 +1,9 @@
 from flask import jsonify, current_app
 from flask_restful import Api
 from werkzeug.exceptions import HTTPException
+from sqlalchemy.exc import OperationalError, InterfaceError
+from extensions import db
+
 
 STATUS_CODES = {
     400: "VALIDATION_ERROR",
@@ -21,6 +24,11 @@ def handle_any_error(e):
         status = e.code
         code = STATUS_CODES.get(status, "HTTP_ERROR")
         message = e.description
+    elif isinstance(e, (OperationalError, InterfaceError)):
+        # MySQL is stopped / unreachable: tell the caller cleanly (503), never crash
+        db.session.rollback()
+        current_app.logger.error("Database unavailable: %s", e)
+        status, code, message = 503, "SERVICE_UNAVAILABLE", "Database is temporarily unavailable"
     else:
         current_app.logger.exception(e)
         status, code, message = 500, "INTERNAL_ERROR", "Unexpected server error"
