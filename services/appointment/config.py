@@ -6,8 +6,8 @@ class Config:
         "DATABASE_URL",
         "mysql+pymysql://clinic_user:medibook5@localhost:3306/clinic_system")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    DOCTOR_URL       = "http://localhost:5002"
-    BILLING_URL      = "http://localhost:5003"
-    PATIENT_URL      = "http://localhost:5004"
-    NOTIFICATION_URL = "http://localhost:5005"
+    DOCTOR_URL       = "http://127.0.0.1:5002"
+    BILLING_URL      = "http://127.0.0.1:5003"
+    PATIENT_URL      = "http://127.0.0.1:5004"
+    NOTIFICATION_URL = "http://127.0.0.1:5005"
     TIMEOUT = 3

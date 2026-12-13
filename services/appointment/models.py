@@ -18,4 +18,5 @@ class Appointment(db.Model):
         return {"appointment_id": self.appointment_id, "patient_id": self.patient_id,
                 "doctor_id": self.doctor_id, "slot_id": self.slot_id,
                 "reason": self.reason, "status": self.status,
-                "created_at": self.created_at.isoformat() if self.created_at else None}
+                "created_at": self.created_at.isoformat() if self.created_at else None,
+                "updated_at": self.updated_at.isoformat() if self.updated_at else None}
