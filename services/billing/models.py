@@ -20,8 +20,6 @@ class InsurancePlan(db.Model):
 
 
 class Invoice(db.Model):
-    """Used from Phase 2 (quote + invoices). Defined now so the first
-    migration creates both tables Billing owns."""
     __tablename__ = "invoices"
 
     invoice_id = db.Column(db.Integer, primary_key=True, autoincrement=True)
@@ -37,3 +35,17 @@ class Invoice(db.Model):
         nullable=False, default="ISSUED", server_default="ISSUED",
     )
     created_at = db.Column(db.DateTime, server_default=db.func.now())
+
+    def to_dict(self):
+        return {
+            "invoice_id": self.invoice_id,
+            "appointment_id": self.appointment_id,
+            "patient_id": self.patient_id,
+            "consultation_fee": float(self.consultation_fee),
+            "loyalty_discount": float(self.loyalty_discount),
+            "insurance_covered": float(self.insurance_covered),
+            "booking_fee": float(self.booking_fee),
+            "total": float(self.total),
+            "status": self.status,
+            "created_at": self.created_at.isoformat() if self.created_at else None,
+        }
