@@ -23,7 +23,7 @@ public class ApiClient {
     private final Duration requestTimeout;
 
     public ApiClient() {
-        this(AppConfig.getTimeoutSeconds(), AppConfig.getTimeoutSeconds() + 3);
+        this(AppConfig.getTimeoutSeconds(), AppConfig.getReadTimeoutSeconds());
     }
 
     public ApiClient(int connectTimeoutSeconds, int requestTimeoutSeconds) {
