@@ -6,7 +6,7 @@ CLINIC_NAME= f"MediBook-{T}"
 SERVICE_NAME = "patient"
 PORT = 5004
 
-BILLING_URL = os.getenv("BILLING_URL", "http://localhost:5003")
+BILLING_URL = os.getenv("BILLING_URL", "http://127.0.0.1:5003")
 SERVICE_TIMEOUT = 3
 
 
