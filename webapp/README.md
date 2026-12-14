@@ -1,14 +1,16 @@
-# MediBook-5 Web Application — Phase 1 (`webapp/`)
+# MediBook-5 Web Application — Phase 1 & 2 (`webapp/`)
 
-Java JSP + Jakarta Servlets web application (port `8080`, Apache Tomcat 10.x) for **MediBook-5** (IS434 Service-Oriented Architecture, Phase 1: Foundations).
+Java JSP + Jakarta Servlets web application (port `8080`, Apache Tomcat 10.x) for **MediBook-5** (IS434 Service-Oriented Architecture, Phases 1 & 2).
 
-## Phase 1 Pages & Servlets
-| JSP Page | Servlet | Microservice Endpoint |
-|---|---|---|
-| `register.jsp` | `RegisterServlet` (`/register`) | Patient Service `POST /api/patients/register` |
-| `login.jsp` | `LoginServlet` (`/login`), `LogoutServlet` (`/logout`) | Patient Service `POST /api/patients/login` |
-| `index.jsp` | `DoctorServlet` (`/doctors`) | Doctor & Schedule Service `GET /api/doctors?specialty=...` |
-| `slots.jsp` | `SlotServlet` (`/slots`) | Doctor & Schedule Service `GET /api/doctors/{id}` & `/slots?date=...` |
+## Pages & Servlets
+| Phase | JSP Page | Servlet | Microservice Endpoint |
+|---|---|---|---|
+| 1 | `register.jsp` | `RegisterServlet` (`/register`) | Patient Service `POST /api/patients/register` |
+| 1 | `login.jsp` | `LoginServlet` (`/login`), `LogoutServlet` (`/logout`) | Patient Service `POST /api/patients/login` |
+| 1 | `index.jsp` | `DoctorServlet` (`/doctors`) | Doctor & Schedule Service `GET /api/doctors?specialty=...` |
+| 1 | `slots.jsp` | `SlotServlet` (`/slots`) | Doctor & Schedule Service `GET /api/doctors/{id}` & `/slots?date=...` |
+| 2 | `book.jsp` | `QuoteServlet` (`/quote`) | Doctor + Billing Service `POST /api/billing/quote` |
+| 2 | `confirmation.jsp` | `BookServlet` (`/book`) | Appointment Service `POST /api/appointments/book` |
 
 ## Configuration
 Team number (`T = 5` -> `MediBook-5`) and microservice URLs live in one place:

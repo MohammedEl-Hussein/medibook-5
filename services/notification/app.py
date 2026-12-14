@@ -4,7 +4,7 @@ from flask_cors import CORS
 from config import SERVICE_NAME, SERVICE_PORT, Config
 from errors import JsonErrorApi, register_app_error_handlers
 from extensions import db, migrate
-from resources import HealthResource
+from resources import HealthResource, NotificationListResource, SendNotificationResource
 
 
 def include_own_tables_only(obj, name, type_, reflected, compare_to):
@@ -27,7 +27,7 @@ def create_app(config_class=Config):
 
     # 2. Database + migrations (own version table)
     db.init_app(app)
-    import models  
+    import models  # noqa: F401  (registers NotificationLog with SQLAlchemy) 
     migrate.init_app(
         app,
         db,
@@ -39,6 +39,8 @@ def create_app(config_class=Config):
     # 3. Routes
     api = JsonErrorApi(app, catch_all_404s=True)
     api.add_resource(HealthResource, "/health")
+    api.add_resource(SendNotificationResource, "/api/notifications/send")
+    api.add_resource(NotificationListResource, "/api/notifications")
     register_app_error_handlers(app)
 
     # 4. CORS

@@ -105,12 +105,14 @@
                             </div>
                             <div class="slot-grid">
                                 <c:forEach var="slot" items="${entry.value}">
-                                    <div class="slot-tile">
+                                    <a class="slot-tile slot-tile-link"
+                                       href="${pageContext.request.contextPath}/quote?doctor_id=${doctor.doctorId}&amp;slot_id=${slot.slotId}">
                                         <span class="slot-time"><c:out value="${slot.startTime}" /></span>
                                         <span class="badge badge-available">
                                             <c:out value="${not empty slot.status ? slot.status : 'AVAILABLE'}" />
                                         </span>
-                                    </div>
+                                        <span class="slot-action">Select &amp; Quote &rarr;</span>
+                                    </a>
                                 </c:forEach>
                             </div>
                         </section>
