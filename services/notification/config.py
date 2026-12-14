@@ -14,11 +14,11 @@ LOYALTY_THRESHOLD = 3 + (TEAM_NUMBER % 3)         # 5 completed visits
 SERVICE_NAME = "notification"
 SERVICE_PORT = 5005
 
-# ---------------------------------------------------------------- other services (used in Phase 2)
-APPOINTMENT_SERVICE_URL = os.getenv("APPOINTMENT_SERVICE_URL", "http://localhost:5001")
-DOCTOR_SERVICE_URL = os.getenv("DOCTOR_SERVICE_URL", "http://localhost:5002")
-BILLING_SERVICE_URL = os.getenv("BILLING_SERVICE_URL", "http://localhost:5003")
-PATIENT_SERVICE_URL = os.getenv("PATIENT_SERVICE_URL", "http://localhost:5004")
+# ---------------------------------------------------------------- other services
+APPOINTMENT_SERVICE_URL = os.getenv("APPOINTMENT_SERVICE_URL", "http://127.0.0.1:5001")
+DOCTOR_SERVICE_URL = os.getenv("DOCTOR_SERVICE_URL", "http://127.0.0.1:5002")
+BILLING_SERVICE_URL = os.getenv("BILLING_SERVICE_URL", "http://127.0.0.1:5003")
+PATIENT_SERVICE_URL = os.getenv("PATIENT_SERVICE_URL", "http://127.0.0.1:5004")
 REQUEST_TIMEOUT = 3  
 
 # ---------------------------------------------------------------- database
