@@ -7,7 +7,7 @@ from flask_restful import Resource
 from sqlalchemy.exc import IntegrityError
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from config import BILLING_URL, SERVICE_NAME, SERVICE_TIMEOUT
+from config import APPOINTMENT_URL, BILLING_URL, SERVICE_NAME, SERVICE_TIMEOUT
 from errors import ApiError
 from extensions import db
 from models import Patient
@@ -143,3 +143,30 @@ class PatientVisits(Resource):
 
         patient = db.session.get(Patient, patient_id)
         return patient.to_dict(), 200
+
+def fetch_appointments(patient_id):
+    """Return the patient's appointments, or None if they can't be fetched."""
+    try:
+        reply = requests.get(f"{APPOINTMENT_URL}/api/appointments",
+                                params={"patient_id": patient_id},
+                                timeout=SERVICE_TIMEOUT)
+        if reply.status_code == 200:
+            appointments = reply.json()
+            if isinstance(appointments, list):
+                return appointments
+    except (requests.exceptions.RequestException, ValueError):
+        pass
+    return None
+
+
+class PatientAppointments(Resource):
+    def get(self, patient_id):
+        patient = db.session.get(Patient, patient_id)
+        if patient is None:
+            raise ApiError(404, "NOT_FOUND", f"Patient {patient_id} not found")
+
+        appointments = fetch_appointments(patient_id)
+        if appointments is None:
+            raise ApiError(503, "SERVICE_UNAVAILABLE", "Appointment service is unavailable")
+
+        return {**patient.to_dict(), "appointments": appointments}, 200

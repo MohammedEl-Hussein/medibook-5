@@ -7,6 +7,7 @@ SERVICE_NAME = "patient"
 PORT = 5004
 
 BILLING_URL = os.getenv("BILLING_URL", "http://127.0.0.1:5003")
+APPOINTMENT_URL = os.getenv("APPOINTMENT_URL", "http://127.0.0.1:5001")
 SERVICE_TIMEOUT = 3
 
 

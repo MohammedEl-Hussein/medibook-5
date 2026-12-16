@@ -4,7 +4,7 @@ from config import *
 from errors import JsonApi, register_error_handlers
 from extensions import db, migrate
 from models import Patient
-from resources import (Health, PatientDetail, PatientLogin, PatientRegister, PatientVisits)
+from resources import (Health, PatientDetail, PatientLogin, PatientRegister, PatientVisits, PatientAppointments)
 
 
 def create_app():
@@ -24,6 +24,7 @@ def create_app():
     api.add_resource(PatientLogin, "/api/patients/login")
     api.add_resource(PatientDetail, "/api/patients/<int:patient_id>")
     api.add_resource(PatientVisits, "/api/patients/<int:patient_id>/visits")
+    api.add_resource(PatientAppointments, "/api/patients/<int:patient_id>/appointments")
     return app
 
 
