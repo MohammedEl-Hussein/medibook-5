@@ -4,10 +4,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Properties;
 
-/**
- * Single configuration class for MediBook-5.
- * Loads team number T and microservice URLs from config.properties.
- */
 public final class AppConfig {
 
     private static final Properties PROPS = new Properties();
@@ -25,11 +21,13 @@ public final class AppConfig {
     private AppConfig() {
     }
 
-    /** Team number T (MediBook-5). */
     public static final int TEAM_NUMBER = getInt("team.number", "MEDIBOOK_TEAM_NUMBER", 5);
 
-    /** Clinic name: MediBook-T. */
     public static final String CLINIC_NAME = "MediBook-" + TEAM_NUMBER;
+
+    public static final int LOYALTY_THRESHOLD = 3 + (TEAM_NUMBER % 3);
+
+    public static final int LOYALTY_DISCOUNT_PERCENT = 10;
 
     public static String getAppointmentServiceUrl() {
         return trimTrailingSlash(get("service.appointment.url", "APPOINTMENT_SERVICE_URL", "http://127.0.0.1:5001"));

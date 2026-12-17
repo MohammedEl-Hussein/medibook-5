@@ -26,7 +26,9 @@
         </a>
 
         <div class="nav-actions">
-            <a class="btn btn-ghost btn-sm" href="${pageContext.request.contextPath}/doctors">Doctors</a>
+            <a class="btn btn-ghost btn-sm nav-active" href="${pageContext.request.contextPath}/doctors">Doctors</a>
+            <a class="btn btn-ghost btn-sm" href="${pageContext.request.contextPath}/my-appointments">My Appointments</a>
+            <a class="btn btn-ghost btn-sm" href="${pageContext.request.contextPath}/doctor">Doctor Dashboard</a>
             <a class="btn btn-secondary btn-sm" href="${pageContext.request.contextPath}/logout">Logout</a>
         </div>
     </div>
@@ -63,7 +65,7 @@
                 </div>
 
                 <div class="two-col">
-                    <!-- Left: Booking Summary + Reason Form -->
+
                     <div class="card card-elevated">
                         <h3 class="card-section-title">Booking Summary</h3>
 
@@ -109,7 +111,6 @@
                         </form>
                     </div>
 
-                    <!-- Right: Price Breakdown from Billing Quote -->
                     <div class="card">
                         <h3 class="card-section-title">Price Breakdown</h3>
                         <p class="card-section-sub">Calculated live by the Billing Service before booking.</p>

@@ -44,12 +44,7 @@ public class RegisterServlet extends HttpServlet {
                 AppConfig.getPatientServiceUrl() + "/api/patients/register", body);
 
         if (!apiResponse.isSuccess()) {
-            req.setAttribute("errorMessage", apiResponse.getErrorMessage());
-            req.setAttribute("formName", name);
-            req.setAttribute("formEmail", email);
-            req.setAttribute("formPhone", phone);
-            req.setAttribute("formInsurance", planCode);
-            req.getRequestDispatcher("/register.jsp").forward(req, resp);
+            ServletHelper.forwardError(req, resp, apiResponse, req.getContextPath() + "/register.jsp");
             return;
         }
 

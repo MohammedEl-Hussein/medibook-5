@@ -26,7 +26,9 @@
         </a>
 
         <div class="nav-actions">
-            <a class="btn btn-ghost btn-sm" href="${pageContext.request.contextPath}/doctors">Doctors</a>
+            <a class="btn btn-ghost btn-sm nav-active" href="${pageContext.request.contextPath}/doctors">Doctors</a>
+            <a class="btn btn-ghost btn-sm" href="${pageContext.request.contextPath}/my-appointments">My Appointments</a>
+            <a class="btn btn-ghost btn-sm" href="${pageContext.request.contextPath}/doctor">Doctor Dashboard</a>
             <a class="btn btn-secondary btn-sm" href="${pageContext.request.contextPath}/logout">Logout</a>
         </div>
     </div>

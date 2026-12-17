@@ -22,7 +22,8 @@ public class AuthFilter implements Filter {
             "/login.jsp",
             "/register",
             "/register.jsp",
-            "/logout");
+            "/logout",
+            "/error.jsp");
 
     @Override
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
@@ -33,6 +34,8 @@ public class AuthFilter implements Filter {
         req.setCharacterEncoding("UTF-8");
         resp.setCharacterEncoding("UTF-8");
         req.setAttribute("clinicName", AppConfig.CLINIC_NAME);
+        req.setAttribute("loyaltyThreshold", AppConfig.LOYALTY_THRESHOLD);
+        req.setAttribute("loyaltyDiscountPercent", AppConfig.LOYALTY_DISCOUNT_PERCENT);
 
         String contextPath = req.getContextPath();
         String uri = req.getRequestURI();

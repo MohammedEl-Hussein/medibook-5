@@ -26,6 +26,8 @@
 
         <div class="nav-actions">
             <a class="btn btn-ghost btn-sm" href="${pageContext.request.contextPath}/doctors">Doctors</a>
+            <a class="btn btn-ghost btn-sm nav-active" href="${pageContext.request.contextPath}/my-appointments">My Appointments</a>
+            <a class="btn btn-ghost btn-sm" href="${pageContext.request.contextPath}/doctor">Doctor Dashboard</a>
             <a class="btn btn-secondary btn-sm" href="${pageContext.request.contextPath}/logout">Logout</a>
         </div>
     </div>
@@ -132,7 +134,8 @@
                 </c:if>
 
                 <div class="actions-inline" style="margin-top: 28px;">
-                    <a class="btn btn-primary btn-lg" href="${pageContext.request.contextPath}/doctors">Browse Doctors</a>
+                    <a class="btn btn-primary btn-lg" href="${pageContext.request.contextPath}/my-appointments">View My Appointments</a>
+                    <a class="btn btn-secondary btn-lg" href="${pageContext.request.contextPath}/doctors">Browse Doctors</a>
                 </div>
             </div>
         </div>
