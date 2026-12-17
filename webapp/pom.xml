@@ -8,7 +8,7 @@
     <artifactId>medibook-webapp</artifactId>
     <version>1.0.0</version>
     <packaging>war</packaging>
-    <name>MediBook-5 Web Application (Phase 2)</name>
+    <name>MediBook-5 Web Application</name>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -18,7 +18,7 @@
     </properties>
 
     <dependencies>
-        <!-- Provided by Apache Tomcat 10.x -->
+
         <dependency>
             <groupId>jakarta.servlet</groupId>
             <artifactId>jakarta.servlet-api</artifactId>
@@ -32,7 +32,6 @@
             <scope>provided</scope>
         </dependency>
 
-        <!-- Jakarta JSTL 3.0 (bundled into WAR WEB-INF/lib for Tomcat 10.x) -->
         <dependency>
             <groupId>jakarta.servlet.jsp.jstl</groupId>
             <artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
@@ -44,7 +43,6 @@
             <version>3.0.1</version>
         </dependency>
 
-        <!-- Gson for safe JSON serialization and parsing -->
         <dependency>
             <groupId>com.google.code.gson</groupId>
             <artifactId>gson</artifactId>

@@ -34,11 +34,7 @@ public class DoctorServlet extends HttpServlet {
 
         ApiResponse doctorsResp = apiClient.get(queryUrl);
         if (!doctorsResp.isSuccess()) {
-            req.setAttribute("errorMessage", doctorsResp.getErrorMessage());
-            req.setAttribute("doctors", List.of());
-            req.setAttribute("specialties", List.of());
-            req.setAttribute("selectedSpecialty", specialty);
-            req.getRequestDispatcher("/index.jsp").forward(req, resp);
+            ServletHelper.forwardError(req, resp, doctorsResp, req.getContextPath() + "/doctors");
             return;
         }
 

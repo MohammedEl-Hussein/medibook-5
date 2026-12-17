@@ -25,11 +25,10 @@ public class SlotServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        Integer doctorId = parsePositiveInt(req.getParameter("doctor_id"));
+        Integer doctorId = ServletHelper.parsePositiveInt(req.getParameter("doctor_id"));
         if (doctorId == null) {
-            req.setAttribute("errorMessage", "Please choose a valid doctor.");
-            req.setAttribute("slotsByDate", Map.of());
-            req.getRequestDispatcher("/slots.jsp").forward(req, resp);
+            ServletHelper.forwardError(req, resp, 400, "VALIDATION_ERROR",
+                    "Please choose a valid doctor.", req.getContextPath() + "/doctors");
             return;
         }
 
@@ -39,9 +38,7 @@ public class SlotServlet extends HttpServlet {
         String doctorUrl = AppConfig.getDoctorServiceUrl() + "/api/doctors/" + doctorId;
         ApiResponse doctorResp = apiClient.get(doctorUrl);
         if (!doctorResp.isSuccess()) {
-            req.setAttribute("errorMessage", doctorResp.getErrorMessage());
-            req.setAttribute("slotsByDate", Map.of());
-            req.getRequestDispatcher("/slots.jsp").forward(req, resp);
+            ServletHelper.forwardError(req, resp, doctorResp, req.getContextPath() + "/doctors");
             return;
         }
 
@@ -54,11 +51,8 @@ public class SlotServlet extends HttpServlet {
 
         ApiResponse slotsResp = apiClient.get(slotsUrl);
         if (!slotsResp.isSuccess()) {
-            req.setAttribute("errorMessage", slotsResp.getErrorMessage());
-            req.setAttribute("doctor", doctor);
-            req.setAttribute("slotsByDate", Map.of());
-            req.setAttribute("selectedDate", date);
-            req.getRequestDispatcher("/slots.jsp").forward(req, resp);
+            ServletHelper.forwardError(req, resp, slotsResp,
+                    req.getContextPath() + "/slots?doctor_id=" + doctorId);
             return;
         }
 
@@ -68,18 +62,6 @@ public class SlotServlet extends HttpServlet {
         req.setAttribute("slotsByDate", slotsByDate);
         req.setAttribute("selectedDate", date);
         req.getRequestDispatcher("/slots.jsp").forward(req, resp);
-    }
-
-    private Integer parsePositiveInt(String raw) {
-        if (raw == null || raw.isBlank()) {
-            return null;
-        }
-        try {
-            int val = Integer.parseInt(raw.trim());
-            return val > 0 ? val : null;
-        } catch (NumberFormatException e) {
-            return null;
-        }
     }
 
     private List<Slot> parseSlots(JsonElement json) {

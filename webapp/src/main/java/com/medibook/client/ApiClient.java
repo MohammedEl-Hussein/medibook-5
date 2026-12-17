@@ -63,6 +63,18 @@ public class ApiClient {
         return send(request);
     }
 
+    public ApiResponse put(String url, Object payload) {
+        String jsonBody = payload == null ? "{}" : GSON.toJson(payload);
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .timeout(requestTimeout)
+                .header("Accept", "application/json")
+                .header("Content-Type", "application/json; charset=UTF-8")
+                .PUT(HttpRequest.BodyPublishers.ofString(jsonBody, StandardCharsets.UTF_8))
+                .build();
+        return send(request);
+    }
+
     private ApiResponse send(HttpRequest request) {
         try {
             HttpResponse<String> response = httpClient.send(request,

@@ -1,6 +1,6 @@
-# MediBook-5 Web Application — Phase 1 & 2 (`webapp/`)
+# MediBook-5 Web Application (`webapp/`)
 
-Java JSP + Jakarta Servlets web application (port `8080`, Apache Tomcat 10.x) for **MediBook-5** (IS434 Service-Oriented Architecture, Phases 1 & 2).
+Java JSP + Jakarta Servlets web application (port `8080`, Apache Tomcat 10.x) for **MediBook-5** (IS434 Service-Oriented Architecture — Full System: Phases 1, 2, 3, F1 Doctor Dashboard, and F2 Reschedule Bonus).
 
 ## Pages & Servlets
 | Phase | JSP Page | Servlet | Microservice Endpoint |
@@ -11,6 +11,10 @@ Java JSP + Jakarta Servlets web application (port `8080`, Apache Tomcat 10.x) fo
 | 1 | `slots.jsp` | `SlotServlet` (`/slots`) | Doctor & Schedule Service `GET /api/doctors/{id}` & `/slots?date=...` |
 | 2 | `book.jsp` | `QuoteServlet` (`/quote`) | Doctor + Billing Service `POST /api/billing/quote` |
 | 2 | `confirmation.jsp` | `BookServlet` (`/book`) | Appointment Service `POST /api/appointments/book` |
+| 3 | `my-appointments.jsp` | `MyAppointmentsServlet` (`/my-appointments`), `CancelServlet` (`/cancel`) | Patient `GET /api/patients/{id}/appointments`, Appointment `PUT .../cancel` |
+| 3 (F1) | `doctor.jsp` | `DoctorDashboardServlet` (`/doctor`) | Appointment `GET /api/appointments?doctor_id=&date=`, `PUT .../complete` |
+| 3 (F2) | `reschedule.jsp` | `RescheduleServlet` (`/reschedule`) | Doctor available slots + Appointment `PUT /api/appointments/{id}/reschedule` |
+| 3 | `error.jsp` | Used by every servlet + `web.xml` `<error-page>` | Displays service `error.message` or `"This service is temporarily unavailable, please try again"` |
 
 ## Configuration
 Team number (`T = 5` -> `MediBook-5`) and microservice URLs live in one place:

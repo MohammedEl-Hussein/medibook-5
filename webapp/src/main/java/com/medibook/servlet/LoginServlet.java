@@ -43,17 +43,14 @@ public class LoginServlet extends HttpServlet {
                 AppConfig.getPatientServiceUrl() + "/api/patients/login", body);
 
         if (!apiResponse.isSuccess()) {
-            req.setAttribute("errorMessage", apiResponse.getErrorMessage());
-            req.setAttribute("formEmail", email);
-            req.getRequestDispatcher("/login.jsp").forward(req, resp);
+            ServletHelper.forwardError(req, resp, apiResponse, req.getContextPath() + "/login.jsp");
             return;
         }
 
         JsonObject json = apiResponse.getJsonObject();
         if (json == null || !json.has("patient_id")) {
-            req.setAttribute("errorMessage", "Unexpected response from Patient Service.");
-            req.setAttribute("formEmail", email);
-            req.getRequestDispatcher("/login.jsp").forward(req, resp);
+            ServletHelper.forwardError(req, resp, 502, "INVALID_RESPONSE",
+                    "Unexpected response from Patient Service.", req.getContextPath() + "/login.jsp");
             return;
         }
 
