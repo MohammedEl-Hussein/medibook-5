@@ -41,8 +41,17 @@ class DoctorSlotsResource(Resource):
         if doctor is None:
             return error("NOT_FOUND", f"Doctor {doctor_id} not found", 404)
 
-        query = Slot.query.filter_by(doctor_id=doctor_id, status="AVAILABLE")
+        
+        # default is AVAILABLE (what the spec says); BOOKED is used by the doctor dashboard (F1)
+        status = request.args.get("status", "AVAILABLE").strip().upper()
+        if status not in ("AVAILABLE", "BOOKED", "ALL"):
+            return error("VALIDATION_ERROR", "status must be AVAILABLE, BOOKED or ALL", 400)
 
+        query = Slot.query.filter_by(doctor_id=doctor_id)
+        if status != "ALL":
+            query = query.filter_by(status=status)
+
+            
         date_str = request.args.get("date")
         if date_str:
             try:

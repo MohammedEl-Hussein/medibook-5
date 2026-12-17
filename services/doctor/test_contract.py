@@ -85,6 +85,17 @@ check("GET slots?date=27-12-2026 -> 400 VALIDATION_ERROR", s == 400 and is_error
 s, b, raw, t = call("GET", "/api/doctors/99/slots")
 check("GET /api/doctors/99/slots -> 404", s == 404 and is_error(b, "NOT_FOUND"), raw)
 
+# ------------------------------------------------------------ status filter (used by the F1 dashboard)
+s, b, raw, t = call("GET", "/api/doctors/1/slots?status=ALL")
+check("GET slots?status=ALL -> all 4 slots of doctor 1", s == 200 and len(b) == 4, raw)
+
+s, b, raw, t = call("GET", "/api/doctors/1/slots?status=BOOKED")
+check("GET slots?status=BOOKED -> only BOOKED slots",
+      s == 200 and all(x["status"] == "BOOKED" for x in b), raw)
+
+s, b, raw, t = call("GET", "/api/doctors/1/slots?status=oops")
+check("GET slots?status=oops -> 400 VALIDATION_ERROR", s == 400 and is_error(b, "VALIDATION_ERROR"), raw)
+
 # ------------------------------------------------------------ one slot
 s, b, raw, t = call("GET", "/api/slots/1")
 check("GET /api/slots/1 has HH:MM time and YYYY-MM-DD date",

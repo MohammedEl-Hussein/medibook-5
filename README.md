@@ -23,6 +23,18 @@ IS434 Service-Oriented Architecture team project (**Team 5 — `MediBook-5`**).
 | Member 5 | malakkhaled005 | `20231171` | Notification Service | `5005` | `notification_log` |
 | Member 6 | sherifahmedeisa | `20230190` | JSP / Jakarta Servlet Web App | `8080` | *(none — calls REST APIs)* |
 
+## Doctor & Schedule Service (Member 2)
+- Endpoints: `/health`, `/api/doctors`, `/api/doctors/{id}`, `/api/doctors/{id}/slots`,
+  `/api/slots/{id}`, `/api/slots/{id}/reserve`, `/api/slots/{id}/release`.
+- `GET /api/doctors/{id}/slots` returns AVAILABLE slots by default. Optional `?status=BOOKED|ALL`
+  is used by the Appointment service for the doctor dashboard (F1). Optional `?date=YYYY-MM-DD`.
+- Reserve and release are single atomic `UPDATE ... WHERE status=...` statements (no race condition).
+- If MySQL is down the service answers `503 SERVICE_UNAVAILABLE` in the standard JSON error format.
+- Automatic test: `cd services/doctor && python test_contract.py` (29 checks, service must be running).
+- F1 (doctor dashboard): `GET /api/appointments?doctor_id=&date=` (Appointment service) + `doctor.jsp`.
+- F2 (reschedule): `PUT /api/appointments/{id}/reschedule` reserves the new slot first, then releases
+  the old one, then updates the appointment, then notifies (RESCHEDULED). Every step is undone if a later one fails.
+
 ## Database Approach (Lab 08 Approach)
 Our team uses the **Optional Lab 08 approach** (`Flask-SQLAlchemy`, `Flask-Migrate`, `Flask-RESTful`, and `seed.py` scripts):
 - All 5 services share one MySQL 8.0 database (`clinic_system`), while each service reads/writes **only** its own tables.
