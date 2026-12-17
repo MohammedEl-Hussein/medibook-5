@@ -1,5 +1,6 @@
 from flask import jsonify, make_response
 from flask_restful import Api
+from sqlalchemy.exc import InterfaceError, OperationalError
 from werkzeug.exceptions import HTTPException
 
 class ApiError(Exception):
@@ -16,6 +17,8 @@ class JsonApi(Api):
         if isinstance(e, HTTPException):
             code = {404: "NOT_FOUND", 405: "METHOD_NOT_ALLOWED"}.get(e.code, "ERROR")
             return err(e.code, code, e.description)
+        if isinstance(e, (OperationalError, InterfaceError)):
+            return err(503, "SERVICE_UNAVAILABLE", "Database is temporarily unavailable")
         return err(500, "INTERNAL_ERROR", "Unexpected error")
 
 
@@ -30,6 +33,11 @@ def register_error_handlers(app):
         code = {400: "VALIDATION_ERROR", 404: "NOT_FOUND",
                 405: "METHOD_NOT_ALLOWED"}.get(e.code, "ERROR")
         return err(e.code, code, e.description)
+
+    @app.errorhandler(OperationalError)
+    @app.errorhandler(InterfaceError)
+    def handle_db_down(e):
+        return err(503, "SERVICE_UNAVAILABLE", "Database is temporarily unavailable")
 
     @app.errorhandler(Exception)
     def handle_unexpected(e):
