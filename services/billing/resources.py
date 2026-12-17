@@ -128,3 +128,24 @@ class InvoiceResource(Resource):
         if invoice is None:
             return error("NOT_FOUND", f"No invoice for appointment {appointment_id}", 404)
         return invoice.to_dict(), 200
+
+
+class InvoiceCancelResource(Resource):
+    """PUT /api/billing/invoices/<appointment_id>/cancel
+    Called by the Appointment service when a patient cancels (section 6.2, step 4)."""
+    def put(self, appointment_id):
+        invoice = Invoice.query.filter_by(appointment_id=appointment_id).first()
+        if invoice is None:
+            raise ApiError(404, "NOT_FOUND", f"No invoice for appointment {appointment_id}")
+
+
+        changed = (Invoice.query
+                   .filter_by(invoice_id=invoice.invoice_id, status="ISSUED")
+                   .update({"status": "CANCELLED"}))
+        db.session.commit()
+        if changed == 0:
+            raise ApiError(409, "INVALID_STATUS",
+                           f"Invoice for appointment {appointment_id} is already {invoice.status}")
+
+        db.session.refresh(invoice)
+        return invoice.to_dict(), 200

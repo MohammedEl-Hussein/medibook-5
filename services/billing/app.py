@@ -9,7 +9,8 @@ from extensions import db, migrate
 import models  # noqa: F401
 from errors import ApiError, error
 from resources import (HealthResource, PlanResource, QuoteResource,
-                       InvoiceListResource, InvoiceResource)
+                       InvoiceListResource, InvoiceResource,
+                       InvoiceCancelResource)
 
 # All 5 services share one database: Alembic must only look at OUR tables.
 OWNED_TABLES = {"insurance_plans", "invoices"}
@@ -54,6 +55,7 @@ def create_app():
     api.add_resource(QuoteResource, "/api/billing/quote")
     api.add_resource(InvoiceListResource, "/api/billing/invoices")
     api.add_resource(InvoiceResource, "/api/billing/invoices/<int:appointment_id>")
+    api.add_resource(InvoiceCancelResource, "/api/billing/invoices/<int:appointment_id>/cancel")
 
     CORS(app)
 
