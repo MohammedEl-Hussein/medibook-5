@@ -157,7 +157,6 @@ medibook-5/
 │   └── notification/       # Port 5005
 └── webapp/                 # Port 8080 (Java 17, JSP, Jakarta Servlets, JSTL, Gson)
     ├── pom.xml
-    ├── README.md
     └── src/main/
         ├── java/com/medibook/
         │   ├── client/     # ApiClient (java.net.http.HttpClient + Gson), ApiResponse
