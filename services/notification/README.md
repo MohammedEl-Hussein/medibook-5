@@ -48,6 +48,25 @@ SMS TO: 01123456789 | MediBook-5: Appt #1 confirmed 2026-12-27 10:30. Pay 145.00
 
 Appointment saves the appointment before calling /send, because we call Appointment back.
 
+## Phase 3: cancel, complete and reschedule
+
+Appointment changes the appointment first, then calls `/send`:
+
+| Appointment endpoint | Type sent | Our message uses |
+|---|---|---|
+| `PUT /api/appointments/{id}/cancel` | `CANCELLED` | the released slot's date and time |
+| `PUT /api/appointments/{id}/complete` | `COMPLETED` | the visit date |
+| `PUT /api/appointments/{id}/reschedule` (F2) | `RESCHEDULED` | the **new** slot, already saved by Appointment |
+
+Billing is only called for `CONFIRMED`, so a cancelled invoice never blocks a notification.
+If we are down, Appointment still finishes the change and answers `"notification": "FAILED"`.
+
+## Postman
+
+`postman/notification.postman_collection.json`: 24 requests, 53 tests, error cases included.
+It covers Phase 1, Phase 2 and the Phase 3 flows through Appointment. Run it with all 5 services
+up and the seed data loaded; it picks free slots by itself, so it can be run again and again.
+
 ## Files
 
 | File | Job |

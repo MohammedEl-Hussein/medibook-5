@@ -2,7 +2,7 @@
   "info": {
     "name": "MediBook-5 - Notification Service",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Run in order. Needs all 5 services running with the seed data (doctors, plans, 3 test patients)."
+    "description": "Run in order. Needs all 5 services running with the seed data (doctors, plans, 3 test patients). Each run uses about 2 free slots, so it can be run many times on the 20 seeded slots."
 
   },
   "variable": [
@@ -30,6 +30,10 @@
     },
     {
       "key": "appointment_id",
+      "value": ""
+    },
+    {
+      "key": "new_slot_id",
       "value": ""
     }
   ],
@@ -415,6 +419,297 @@
                 "exec": [
                   "pm.test('status 400', () => pm.response.to.have.status(400));",
                   "pm.test('error code VALIDATION_ERROR', () => pm.expect(pm.response.json().error.code).to.eql('VALIDATION_ERROR'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+     {
+      "name": "Phase 3 - full flows through Appointment",
+      "item": [
+        {
+          "name": "Cancel flow: book an appointment",
+          "request": {
+            "method": "POST",
+            "url": "{{appointment_url}}/api/appointments/book",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patient_id\": {{patient_id}},\n  \"doctor_id\": {{doctor_id}},\n  \"slot_id\": {{slot_id}},\n  \"reason\": \"Postman Phase 3\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// find a doctor with at least 1 AVAILABLE slot(s), so the collection can run many times",
+                  "const doctorUrl = pm.collectionVariables.get('doctor_url');",
+                  "function tryDoctor(id) {",
+                  "    if (id > 5) { pm.collectionVariables.set('slot_id', 0); return; }   // no free slot left",
+                  "    pm.sendRequest(doctorUrl + '/api/doctors/' + id + '/slots', (err, res) => {",
+                  "        const slots = (!err && res.code === 200) ? res.json() : [];",
+                  "        if (slots.length >= 1) {",
+                  "            pm.collectionVariables.set('doctor_id', id);",
+                  "            pm.collectionVariables.set('slot_id', slots[0].slot_id);",
+                  "            if (slots.length > 1) pm.collectionVariables.set('new_slot_id', slots[1].slot_id);",
+                  "        } else {",
+                  "            tryDoctor(id + 1);",
+                  "        }",
+                  "    });",
+                  "}",
+                  "tryDoctor(1);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 201 (if not, read this response body: it says why)', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('appointment_id', pm.response.json().appointment_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancel flow: cancel it - 200, notification SENT",
+          "request": {
+            "method": "PUT",
+            "url": "{{appointment_url}}/api/appointments/{{appointment_id}}/cancel"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status is CANCELLED', () => pm.expect(pm.response.json().status).to.eql('CANCELLED'));",
+                  "pm.test('notification SENT', () => pm.expect(pm.response.json().notification).to.eql('SENT'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancel flow: 2 CANCELLED rows logged",
+          "request": {
+            "method": "GET",
+            "url": "{{notification_url}}/api/notifications?patient_id={{patient_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const newest = pm.response.json().slice(0, 2);   // newest first: the 2 rows of the last send",
+                  "const appointmentId = Number(pm.collectionVariables.get('appointment_id'));",
+                  "pm.test('2 newest rows are CANCELLED', () => newest.forEach(r => pm.expect(r.type).to.eql('CANCELLED')));",
+                  "pm.test('for this appointment', () => newest.forEach(r => pm.expect(r.appointment_id).to.eql(appointmentId)));",
+                  "pm.test('one EMAIL and one SMS', () => pm.expect(newest.map(r => r.channel).sort()).to.eql(['EMAIL', 'SMS']));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete flow: book an appointment",
+          "request": {
+            "method": "POST",
+            "url": "{{appointment_url}}/api/appointments/book",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patient_id\": {{patient_id}},\n  \"doctor_id\": {{doctor_id}},\n  \"slot_id\": {{slot_id}},\n  \"reason\": \"Postman Phase 3\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// find a doctor with at least 1 AVAILABLE slot(s), so the collection can run many times",
+                  "const doctorUrl = pm.collectionVariables.get('doctor_url');",
+                  "function tryDoctor(id) {",
+                  "    if (id > 5) { pm.collectionVariables.set('slot_id', 0); return; }   // no free slot left",
+                  "    pm.sendRequest(doctorUrl + '/api/doctors/' + id + '/slots', (err, res) => {",
+                  "        const slots = (!err && res.code === 200) ? res.json() : [];",
+                  "        if (slots.length >= 1) {",
+                  "            pm.collectionVariables.set('doctor_id', id);",
+                  "            pm.collectionVariables.set('slot_id', slots[0].slot_id);",
+                  "            if (slots.length > 1) pm.collectionVariables.set('new_slot_id', slots[1].slot_id);",
+                  "        } else {",
+                  "            tryDoctor(id + 1);",
+                  "        }",
+                  "    });",
+                  "}",
+                  "tryDoctor(1);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 201 (if not, read this response body: it says why)', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('appointment_id', pm.response.json().appointment_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete flow: complete it - 200, notification SENT",
+          "request": {
+            "method": "PUT",
+            "url": "{{appointment_url}}/api/appointments/{{appointment_id}}/complete"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status is COMPLETED', () => pm.expect(pm.response.json().status).to.eql('COMPLETED'));",
+                  "pm.test('notification SENT', () => pm.expect(pm.response.json().notification).to.eql('SENT'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete flow: 2 COMPLETED rows logged",
+          "request": {
+            "method": "GET",
+            "url": "{{notification_url}}/api/notifications?patient_id={{patient_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const newest = pm.response.json().slice(0, 2);   // newest first: the 2 rows of the last send",
+                  "const appointmentId = Number(pm.collectionVariables.get('appointment_id'));",
+                  "pm.test('2 newest rows are COMPLETED', () => newest.forEach(r => pm.expect(r.type).to.eql('COMPLETED')));",
+                  "pm.test('for this appointment', () => newest.forEach(r => pm.expect(r.appointment_id).to.eql(appointmentId)));",
+                  "pm.test('one EMAIL and one SMS', () => pm.expect(newest.map(r => r.channel).sort()).to.eql(['EMAIL', 'SMS']));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reschedule flow (F2): book an appointment",
+          "request": {
+            "method": "POST",
+            "url": "{{appointment_url}}/api/appointments/book",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patient_id\": {{patient_id}},\n  \"doctor_id\": {{doctor_id}},\n  \"slot_id\": {{slot_id}},\n  \"reason\": \"Postman Phase 3\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "// find a doctor with at least 2 AVAILABLE slot(s), so the collection can run many times",
+                  "const doctorUrl = pm.collectionVariables.get('doctor_url');",
+                  "function tryDoctor(id) {",
+                  "    if (id > 5) { pm.collectionVariables.set('slot_id', 0); return; }   // no free slot left",
+                  "    pm.sendRequest(doctorUrl + '/api/doctors/' + id + '/slots', (err, res) => {",
+                  "        const slots = (!err && res.code === 200) ? res.json() : [];",
+                  "        if (slots.length >= 2) {",
+                  "            pm.collectionVariables.set('doctor_id', id);",
+                  "            pm.collectionVariables.set('slot_id', slots[0].slot_id);",
+                  "            if (slots.length > 1) pm.collectionVariables.set('new_slot_id', slots[1].slot_id);",
+                  "        } else {",
+                  "            tryDoctor(id + 1);",
+                  "        }",
+                  "    });",
+                  "}",
+                  "tryDoctor(1);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 201 (if not, read this response body: it says why)', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('appointment_id', pm.response.json().appointment_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reschedule flow (F2): move it to another slot - 200, notification SENT",
+          "request": {
+            "method": "PUT",
+            "url": "{{appointment_url}}/api/appointments/{{appointment_id}}/reschedule",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"new_slot_id\": {{new_slot_id}}\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status is CONFIRMED', () => pm.expect(pm.response.json().status).to.eql('CONFIRMED'));",
+                  "pm.test('notification SENT', () => pm.expect(pm.response.json().notification).to.eql('SENT'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reschedule flow (F2): 2 RESCHEDULED rows logged",
+          "request": {
+            "method": "GET",
+            "url": "{{notification_url}}/api/notifications?patient_id={{patient_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const newest = pm.response.json().slice(0, 2);   // newest first: the 2 rows of the last send",
+                  "const appointmentId = Number(pm.collectionVariables.get('appointment_id'));",
+                  "pm.test('2 newest rows are RESCHEDULED', () => newest.forEach(r => pm.expect(r.type).to.eql('RESCHEDULED')));",
+                  "pm.test('for this appointment', () => newest.forEach(r => pm.expect(r.appointment_id).to.eql(appointmentId)));",
+                  "pm.test('one EMAIL and one SMS', () => pm.expect(newest.map(r => r.channel).sort()).to.eql(['EMAIL', 'SMS']));"
                 ]
               }
             }
