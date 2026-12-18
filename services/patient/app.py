@@ -6,15 +6,24 @@ from extensions import db, migrate
 from models import Patient
 from resources import (Health, PatientDetail, PatientLogin, PatientRegister, PatientVisits, PatientAppointments)
 
+def include_object(obj, name, type_, reflected, compare_to):
+    if type_ == "table":
+        return name in "patients"
+    # indexes, columns, constraints: only if they belong to one of our tables
+    table = getattr(obj, "table", None)
+    if table is not None:
+        return table.name in "patients"
+    return True
 
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
 
     db.init_app(app)
-    # All 5 services share one database, so this service gets its own
-    # migration table (Lab 08 note in section 3 of the project).
-    migrate.init_app(app, db, version_table="alembic_version_patient")
+    migrate.init_app(app, db, 
+                     version_table="alembic_version_patient",
+                     include_object=include_object,
+    )
 
     register_error_handlers(app)
 
